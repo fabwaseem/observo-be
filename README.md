@@ -1,94 +1,59 @@
-## Description
+# Observo API
 
-[Nest](https://github.com/nestjs/nest) + [Prisma](https://github.com/prisma/prisma) + [TypeScript](https://github.com/microsoft/TypeScript) starter repository.
+REST API behind [Observo](https://github.com/fabwaseem/observo), a feedback board with wallet login. It handles authentication, boards, posts, upvotes and comments.
 
-### Production-ready REST API:
-* Error Handling (Exception Filters)
-* Logging System
-* DB Seeds/Migrations
-* Built-in AuthModule, using JWT. Route Guards
-* Model Events Listener (onCreated, …)
-* Deployable. CI/CD pipeline using Github Actions.
-* Advanced ESLint/TSLint config. (e.g: auto-fix will remove unused imports)
-* Shared services/constants/helpers
-* Middlewares/Interceptors implementation example.
+## Features
 
-## TO-DO
-* Add Mail Service 
-* Add [Recap.DEV](https://recap.dev/) integration - Tracing/Monitoring service
-* Add Unit tests.
-* Add Social Media Auth
-* Add documentation for setting the GitHub Secrets for the CI/CD pipeline
-* Add API Throttling - https://docs.nestjs.com/security/rate-limiting
-* ...
+- Wallet authentication: the client signs a message, the API recovers the address with ethers and issues a JWT with a 24 hour expiry
+- Anonymous visitors get a temporary session cookie, and their activity is linked to their wallet when they sign in
+- Boards with a unique slug and one of eight themes (light, dark, retro, cyberpunk, cupcake, aqua, valentine, synthwave)
+- Posts with a status (new, work in progress, shipped, cancelled), upvotes and comments
+- Lookup by slug for public board and post pages
+- JWT route guards, exception filters, request logging and validation
+- Swagger documentation
+- Kafka producer and consumer modules (kafkajs), configured for a broker on `localhost:9092`
+- Prisma with PostgreSQL migrations
 
-## Installation
+## Endpoints
 
-```bash
-$ npm install
-```
+All routes are prefixed with `/api/v1`.
 
-## Running the app
+| Resource | Routes |
+| --- | --- |
+| Auth | `POST /auth/authenticate` |
+| Boards | `POST /boards`, `GET /boards`, `GET /boards/:id`, `GET /boards/by-slug/:slug`, `DELETE /boards/:id` |
+| Posts | `POST /posts`, `GET /posts`, `GET /posts/:id`, `GET /posts/by-slug/:slug`, `POST /posts/:id/upvote`, `DELETE /posts/:id` |
+| Comments | `POST /comments`, `GET /comments`, `GET /comments/:id`, `PATCH /comments/:id`, `DELETE /comments/:id` |
 
-```bash
-# development
-$ npm run start
+## Tech stack
 
-# watch mode
-$ npm run start:dev
+NestJS 11, TypeScript, Prisma, PostgreSQL, ethers v6, JWT, kafkajs, Swagger.
 
-# production mode
-$ npm run start:prod
-
-```
-
-## Test
+## Quick start
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone https://github.com/fabwaseem/observo-be.git
+cd observo-be
+npm install
+cp .env.example .env      # fill in the values
+npx prisma migrate deploy
+npm run dev
 ```
 
-## Prisma (ORM)
-```bash
-# IDE for your database
-$ npx prisma studio 
+Other scripts: `npm run build`, `npm run start:prod`, `npm run lint`, `npm test`. A `Procfile` is included for platforms that use one.
 
-# run migrations (apply schema changes)
-$ npx prisma migrate dev
+## Environment variables
 
-# run migrations on CI/CD
-$ npx prisma migrate deploy
-
-# apply db schema changes to the prisma client
-$ npx prisma generate
-```
-
-
-## Auth
-This implementation uses `httpOnly` (server-side) cookie-based authentication. [Read more](https://dev.to/guillerbr/authentication-cookies-http-http-only-jwt-reactjs-context-api-and-node-on-backend-industry-structure-3f8e)
-
-That means that the `JWT Token` is never stored on the client. 
-Usually it was stored in `localStorage` / `sesionStorage` / `cookies` (browser), but this is not secure. 
-
-Storing the token on a server side cookie is more secure, but it requires a small adjustment on frontend HTTP requests in order to work.
-
-Frontend adjustments
-* If you're using `axios` then you need to set: `withCredentials: true`. [Read more](https://flaviocopes.com/axios-credentials/)
-* If you're using `fetch` then you need to set: `credentials: 'include'`. [Read more](https://github.com/github/fetch#sending-cookies)
-
-
-## Code Style
-Sync your IDE with project eslintrc.js. 
-
-Check `Run ESLint --fix on save`
+| Name | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SIGNATURE` | Secret used to sign JWTs |
+| `FRONTEND_URL` | Origin of the web app, used for CORS |
+| `COOKIE_DOMAIN` | Domain for the anonymous session cookie (production) |
+| `PORT` | Port to listen on |
 
 ## License
 
-  [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+[MIT](LICENSE)
+
+Built by [Waseem Anjum](https://fabwaseem.com).

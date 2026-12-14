@@ -11,8 +11,8 @@ export const GLOBAL_CONFIG: Config = {
   },
   swagger: {
     enabled: true,
-    title: 'Nestjs Prisma Starter',
-    description: 'The nestjs API description',
+    title: 'Observo API',
+    description: 'Observo feedback board API',
     version: '1.0.0',
     path: API_PREFIX,
   },

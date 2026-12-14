@@ -1,8 +1,8 @@
 {
-  "name": "nest-typescript-starter",
+  "name": "observo-be",
   "private": true,
   "version": "1.0.0",
-  "description": "Nest TypeScript starter repository",
+  "description": "Observo feedback board API",
   "license": "MIT",
   "scripts": {
     "prepare": "npx prisma migrate deploy && npx prisma generate",
